@@ -34,6 +34,14 @@ footer.page{font-size:12px;color:#7b889d;margin-top:25px;line-height:1.7}
 .bulk-controls input{max-width:300px}
 .bulk-table-date{font-size:12px;color:#65758b}
 .bulk-sticky{position:sticky;top:0;z-index:1}
+/* v11.4: 부스·학생 20개씩 표시하는 간결한 페이지 이동 영역 */
+.list-pager{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px 2px 2px}
+.list-pager .pager-caption{font-size:12px;font-weight:650;color:#63758f}
+.list-pager .pager-nav{display:flex;gap:8px;align-items:center}
+.list-pager .pager-status{font-size:13px;font-weight:800;color:#2b466e;min-width:76px;text-align:center;white-space:nowrap}
+.list-pager button{min-width:75px;padding:8px 12px}
+.list-pager button:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:680px){.list-pager{justify-content:center}.list-pager .pager-caption{flex-basis:100%;text-align:center}}
 </style>
 
 <style id="gyeongmoe-unified-css">
@@ -77,6 +85,10 @@ footer.page{font-size:12px;color:#7b889d;margin-top:25px;line-height:1.7}
 <div class="summary" id="summary"></div>
 <div class="toolbar"><input class="search" id="search" placeholder="부스명 · 동아리명 · 장소 검색" aria-label="부스 검색"/><button class="button" id="addBtn" type="button">+ 새 부스 추가</button></div>
 <div class="tablewrap"><table><thead><tr><th>번호</th><th>구분</th><th>동아리/학반</th><th>부스명</th><th>장소</th><th>상태</th><th>관리</th></tr></thead><tbody id="tbody"></tbody></table></div>
+<div class="list-pager" aria-label="부스 목록 페이지 이동">
+ <span class="pager-caption" id="boothPagerCaption">한 페이지에 최대 20개 부스</span>
+ <div class="pager-nav"><button type="button" class="button secondary mini" id="boothPrevPage" aria-label="부스 이전 페이지">← 이전</button><span class="pager-status" id="boothPagerStatus" aria-live="polite">1 / 1</span><button type="button" class="button secondary mini" id="boothNextPage" aria-label="부스 다음 페이지">다음 →</button></div>
+</div>
 <div id="dataStatus" class="status" role="status" aria-live="polite"></div>
 <div class="notice">부스명, 장소, 체험 시간, 정원 등이 미정이면 <b>비공개 상태로 저장</b>할 수 있습니다. 부스를 공개하려면 필수 운영 정보를 모두 입력해야 합니다. 학생용 예약 화면은 서버에 공개된 부스를 조회하지만, 실제 부스가 노출되려면 축제 예약 활성화 설정도 필요합니다. 시간 예약제 부스는 운영 학생이 공통 스태프 화면에서 날짜·시작 시각·회차 간격을 직접 설정합니다.</div>
 </section>
@@ -105,12 +117,16 @@ footer.page{font-size:12px;color:#7b889d;margin-top:25px;line-height:1.7}
   <div id="bulkSummary" class="summary" aria-live="polite"><span>목록을 불러오기 전입니다.</span></div>
   <div class="bulk-controls">
     <input id="bulkFilter" type="search" placeholder="학번 · 이름 · 학년/반 검색" aria-label="등록 학생 검색" autocomplete="off" />
-    <span class="muted">검색은 화면 표시만 변경합니다. '전체 삭제'는 검색과 관계없이 모든 등록 학생이 대상입니다.</span>
+    <span class="muted">검색하면 결과가 20명씩 표시됩니다. 페이지별 선택은 누적됩니다. '전체 삭제'는 검색과 관계없이 모든 등록 학생이 대상입니다.</span>
   </div>
   <div class="tablewrap bulk-list"><table>
-    <thead><tr><th><input id="bulkCheckAll" type="checkbox" aria-label="현재 보이는 학생 모두 선택" title="현재 보이는 학생 모두 선택" /></th><th>식별번호</th><th>이름</th><th>학년</th><th>반</th><th>번호</th><th>등록일시</th><th>예약 대기</th><th>체험 진행</th><th>체험 완료</th><th>전체 기록</th></tr></thead>
+    <thead><tr><th><input id="bulkCheckAll" type="checkbox" aria-label="현재 페이지 학생 모두 선택" title="현재 페이지 학생 20명까지 선택 (다른 페이지 선택은 유지)" /></th><th>식별번호</th><th>이름</th><th>학년</th><th>반</th><th>번호</th><th>등록일시</th><th>예약 대기</th><th>체험 진행</th><th>체험 완료</th><th>전체 기록</th></tr></thead>
     <tbody id="bulkStudentTbody"><tr><td colspan="11">관리자 로그인 후 등록 학생을 조회할 수 있습니다.</td></tr></tbody>
   </table></div>
+  <div class="list-pager" aria-label="등록 학생 목록 페이지 이동">
+    <span class="pager-caption" id="bulkPagerCaption">한 페이지에 최대 20명</span>
+    <div class="pager-nav"><button type="button" class="button secondary mini" id="bulkPrevPage" aria-label="학생 이전 페이지">← 이전</button><span class="pager-status" id="bulkPagerStatus" aria-live="polite">1 / 1</span><button type="button" class="button secondary mini" id="bulkNextPage" aria-label="학생 다음 페이지">다음 →</button></div>
+  </div>
   <div class="bulk-foot">
     <span id="bulkSelectionSummary" class="muted">선택 0명</span>
     <div class="actions"><button type="button" class="button danger" id="bulkDeleteSelectedBtn" disabled>선택 학생 초기화</button><button type="button" class="button danger" id="bulkDeleteAllBtn" disabled>등록 학생 전체 초기화</button></div>
@@ -229,12 +245,28 @@ function logout(){try{sessionStorage.removeItem('gyeongmoe-teacher-session-v10')
 async function loadBooths(){status('dataStatus','데이터베이스에서 부스 명단을 읽는 중...');try{
  const result=await request('/rest/v1/festival_booths?select=*&order=id.asc');
  if(!Array.isArray(result))throw new Error('서버가 부스 목록을 반환하지 않았습니다.');
- booths=result;renderBooths();status('dataStatus','부스 '+result.length+'개를 실제 데이터베이스에서 불러왔습니다.','success');
+ booths=result;boothPage=1;renderBooths();status('dataStatus','부스 '+result.length+'개를 실제 데이터베이스에서 불러왔습니다.','success');
 }catch(e){status('dataStatus',errorMessage(e),'error')}}
+const ADMIN_PAGE_SIZE=20;
+let boothPage=1,bulkPage=1;
+function updateListPager(prefix,page,total){
+ const pages=Math.max(1,Math.ceil(total/ADMIN_PAGE_SIZE));
+ const from=total===0?0:(page-1)*ADMIN_PAGE_SIZE+1;
+ const to=total===0?0:Math.min(page*ADMIN_PAGE_SIZE,total);
+ el(prefix+'PagerStatus').textContent=page+' / '+pages+' 페이지';
+ el(prefix+'PagerCaption').textContent=total===0?'검색 결과 없음':from+'–'+to+' / '+total+'개 표시 (페이지당 최대 20개)';
+ if(prefix==='bulk')el(prefix+'PagerCaption').textContent=total===0?'검색 결과 없음':from+'–'+to+' / '+total+'명 표시 (페이지당 최대 20명)';
+ el(prefix+'PrevPage').disabled=page<=1;
+ el(prefix+'NextPage').disabled=page>=pages;
+}
 function renderBooths(){
  const named=booths.filter(b=>String(b.name||'').trim()).length;const published=booths.filter(b=>b.published).length;
  el('summary').innerHTML=`<span>전체 ${booths.length}개</span><span>부스명 입력 ${named}개</span><span>미정 ${booths.length-named}개</span><span>공개 ${published}개</span><span>공개·운영 중 ${booths.filter(b=>b.published&&!b.paused).length}개</span><span>공개·운영 중지 ${booths.filter(b=>b.published&&b.paused).length}개</span>`;
- const q=el('search').value.trim().toLowerCase();let shown=booths.filter(b=>!q||[b.id,b.name,b.club,b.kind,b.place,b.area].some(v=>String(v??'').toLowerCase().includes(q)));
+ const q=el('search').value.trim().toLowerCase();
+ const matching=booths.filter(b=>!q||[b.id,b.name,b.club,b.kind,b.place,b.area].some(v=>String(v??'').toLowerCase().includes(q)));
+ boothPage=Math.min(Math.max(boothPage,1),Math.max(1,Math.ceil(matching.length/ADMIN_PAGE_SIZE)));
+ const shown=matching.slice((boothPage-1)*ADMIN_PAGE_SIZE,boothPage*ADMIN_PAGE_SIZE);
+ updateListPager('booth',boothPage,matching.length);
  el('tbody').innerHTML=shown.map(b=>`<tr><td><b>${b.id}</b></td><td>${esc(b.kind||'-')}</td><td>${esc(b.club||b.area||'-')}</td><td><strong>${esc(b.name||'부스명 미정')}</strong></td><td>${esc(b.place||'미정')}</td><td><span class="smallstatus ${b.published?'on':''}">${!b.published?'비공개':b.paused?'공개 · 운영 중지':'공개 · 운영 중'}</span></td><td><button class="button secondary mini editBtn" type="button" data-id="${b.id}">수정</button> <a class="button secondary mini" href="./staff.html">운영자 화면</a> <button type="button" class="button secondary mini resetStaffPinBtn" data-id="${b.id}">운영 코드 초기화</button></td></tr>`).join('')||'<tr><td colspan="7">검색 결과가 없습니다.</td></tr>';
  document.querySelectorAll('.editBtn').forEach(btn=>btn.addEventListener('click',()=>openEdit(Number(btn.dataset.id))));
  document.querySelectorAll('.resetStaffPinBtn').forEach(btn=>btn.addEventListener('click',async()=>{const id=Number(btn.dataset.id);if(!confirm(id+'번 부스의 운영 코드를 초기화할까요?\n기존 운영팀이 설정한 코드가 무효화되고 처음부터 다시 만들 수 있습니다.'))return;btn.disabled=true;try{await request('/rest/v1/rpc/festival_admin_reset_staff_code',{method:'POST',data:{p_booth_id:id}});status('dataStatus',id+'번 부스 운영 코드가 초기화됐습니다. 해당 운영팀이 직접 새 코드를 만들 수 있습니다.','success')}catch(e){status('dataStatus','초기화 실패: '+errorMessage(e),'error')}finally{btn.disabled=false}}));
@@ -242,7 +274,7 @@ function renderBooths(){
 function openEdit(id){
  const b=id===null?{id:null,kind:'',area:'',club:'',name:'',place:'',description:'',duration_minutes:'',capacity:'',mode:'',published:false,paused:false}:booths.find(x=>x.id===id);
  if(!b){status('dataStatus','해당 부스를 찾을 수 없습니다.','error');return}
- el('dialogHost').innerHTML=`<div class="dialogBack"><div class="dialog" role="dialog" aria-modal="true" aria-label="부스 편집"><div class="headrow"><h2 style="margin:0">${b.id===null?'새 부스 추가':b.id+'번 부스 수정'}</h2><button type="button" class="button gray mini" id="closeDialog">닫기 ×</button></div><p class="intro">정보가 미정이면 빈칸으로 둔 채 임시 저장할 수 있습니다. 「학생 공개 여부」는 관리자가 설정하고, 「부스 운영 중/중지」는 담당 운영 학생이 자기 부스 태블릿에서 변경합니다. 구분(동아리/학반)을 바꿔도 공개 설정은 유지됩니다.</p>
+ el('dialogHost').innerHTML=`<div class="dialogBack"><div class="dialog" role="dialog" aria-modal="true" aria-label="부스 편집"><div class="headrow"><h2 style="margin:0">${b.id===null?'새 부스 추가':b.id+'번 부스 수정'}</h2><button type="button" class="button gray mini" id="closeDialog">닫기 ×</button></div><p class="intro">정보가 미정이면 빈칸으로 둔 채 임시 저장할 수 있습니다. 「학생 공개 여부」는 관리자 또는 해당 부스 운영 학생이 변경할 수 있으며, 운영 학생은 자기 부스 태블릿에서 시간표·정원 및 운영 중지·재개를 관리합니다. 구분(동아리/학반)을 바꿔도 공개 설정은 유지됩니다.</p>
  <form id="editForm" novalidate><div class="formgrid">
  <div class="field"><label for="f-kind">구분</label><select id="f-kind" name="kind"><option value="">미정</option><option value="동아리">동아리</option><option value="학반">학반</option><option value="시연">시연(테스트용)</option></select></div>
  <div class="field"><label for="f-area">영역 / 학반</label><input id="f-area" name="area" value="${esc(b.area||'')}" placeholder="학술 / 교양 / 운동 / 학반 등"></div>
@@ -252,7 +284,7 @@ function openEdit(id){
  <div class="field full"><label for="f-description">체험 내용</label><textarea id="f-description" name="description" placeholder="추후 입력 가능">${esc(b.description||'')}</textarea></div>
  <div class="field"><label for="f-duration">체험 소요 시간(분)</label><input id="f-duration" name="duration_minutes" type="number" min="1" max="600" value="${b.duration_minutes??''}" placeholder="예: 15"></div>
  <div class="field"><label for="f-capacity">회차당 수용 인원</label><input id="f-capacity" name="capacity" type="number" min="1" max="1000" value="${b.capacity??''}" placeholder="예: 6"></div>
- <div class="field full"><label for="f-mode">운영 방식</label><select id="f-mode" name="mode"><option value="">미정</option><option value="reservation">시간 예약제</option><option value="walk">자유 방문제</option></select></div>
+ <div class="field full"><label for="f-mode">운영 방식 (운영 학생도 변경 가능)</label><select id="f-mode" name="mode"><option value="">미정</option><option value="reservation">시간 예약제</option><option value="walk">자유 방문제</option></select></div>
  <div class="field full"><label class="checkline"><input type="checkbox" name="published" id="f-published" ${b.published?'checked':''}>학생에게 부스 공개 (구분과 무관하게 목록에 표시)</label></div>
  <div class="field full"><label for="f-operating">현재 운영 상태 (운영 학생 태블릿에서 변경)</label><input id="f-operating" type="text" value="" readonly aria-describedby="f-operating-help"><p id="f-operating-help" class="intro">이 정보 수정 화면에서는 운영 상태를 변경하지 않습니다. 담당 운영 학생이 부스 운영 학생 공통 화면에서 운영 중지·재개를 처리하며, 관리자가 부스 정보를 저장해도 운영 상태는 유지됩니다.</p></div>
  </div><div class="stickyStatus"><div id="editStatus" class="status" role="status" aria-live="polite"></div></div><footer><button type="button" class="button gray" id="draftBtn">비공개 임시 저장</button><button type="submit" id="saveBtn" class="button">저장</button></footer></form></div></div>`;
@@ -389,7 +421,7 @@ el('resetStudentBtn').addEventListener('click',resetStudent);
 let bulkStudents=[],bulkSnapshot='',bulkSelection=new Set(),bulkLoaded=false,bulkMode='',bulkTargets=[],bulkDeleting=false;
 const bulkNum=x=>Number(x||0);
 const bulkDate=x=>{if(!x)return '-';let d=new Date(x);return Number.isNaN(d.getTime())?String(x):d.toLocaleString('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})};
-function resetBulkUI(){bulkStudents=[];bulkSnapshot='';bulkSelection.clear();bulkLoaded=false;bulkMode='';bulkTargets=[];bulkDeleting=false;
+function resetBulkUI(){bulkStudents=[];bulkSnapshot='';bulkSelection.clear();bulkLoaded=false;bulkMode='';bulkTargets=[];bulkDeleting=false;bulkPage=1;
  el('bulkFilter').value='';el('bulkStudentTbody').innerHTML='<tr><td colspan="11">등록 학생 목록을 불러오지 않았습니다.</td></tr>';
  el('bulkSummary').innerHTML='<span>목록을 불러오기 전입니다.</span>';el('bulkSelectionSummary').textContent='선택 0명';
  el('bulkDeleteSelectedBtn').disabled=true;el('bulkDeleteAllBtn').disabled=true;el('bulkCheckAll').checked=false;el('bulkCheckAll').indeterminate=false;
@@ -398,12 +430,20 @@ function filteredBulkStudents(){const q=el('bulkFilter').value.trim().toLowerCas
  if(!q)return bulkStudents;
  return bulkStudents.filter(s=>[s.student_code,s.student_name,String(s.grade)+'학년 '+String(s.class_no)+'반',String(s.grade)+String(s.class_no)].some(v=>String(v||'').toLowerCase().includes(q)));
 }
-function renderBulkStudents(){const rows=filteredBulkStudents();
+function visibleBulkStudentPage(){
+ const filtered=filteredBulkStudents();
+ bulkPage=Math.min(Math.max(bulkPage,1),Math.max(1,Math.ceil(filtered.length/ADMIN_PAGE_SIZE)));
+ return filtered.slice((bulkPage-1)*ADMIN_PAGE_SIZE,bulkPage*ADMIN_PAGE_SIZE);
+}
+function renderBulkStudents(){
+ const filtered=filteredBulkStudents();
+ const rows=visibleBulkStudentPage();
+ updateListPager('bulk',bulkPage,filtered.length);
  const total=bulkStudents.length,selected=bulkSelection.size;
  const visits=bulkStudents.reduce((n,s)=>n+bulkNum(s.visit_count),0);
  const protectedCount=bulkStudents.reduce((n,s)=>n+bulkNum(s.in_progress_count)+bulkNum(s.completed_count),0);
- el('bulkSummary').innerHTML='<span>등록 학생 '+total+'명</span><span>화면 표시 '+rows.length+'명</span><span>연결 기록 '+visits+'건</span><span>진행·완료 기록 '+protectedCount+'건</span>';
- el('bulkSelectionSummary').textContent='선택 '+selected+'명 / 현재 표시 '+rows.length+'명';
+ el('bulkSummary').innerHTML='<span>등록 학생 '+total+'명</span><span>검색 결과 '+filtered.length+'명</span><span>현재 페이지 '+rows.length+'명</span><span>연결 기록 '+visits+'건</span><span>진행·완료 기록 '+protectedCount+'건</span>';
+ el('bulkSelectionSummary').textContent='전체 선택 '+selected+'명 / 현재 페이지 '+rows.length+'명';
  el('bulkDeleteSelectedBtn').disabled=bulkDeleting||!bulkLoaded||selected===0;
  el('bulkDeleteAllBtn').disabled=bulkDeleting||!bulkLoaded||total===0;
  el('bulkStudentTbody').innerHTML=rows.length?rows.map(s=>{
@@ -419,7 +459,7 @@ async function loadRegisteredStudents(){if(!token)return;
  status('bulkStatus','등록 학생 전체 명단을 서버에서 확인하고 있습니다...');
  try{const data=await request('/rest/v1/rpc/festival_admin_student_list',{method:'POST',data:{}});
   if(!data||!Array.isArray(data.students)||!data.snapshot||!Number.isInteger(Number(data.total))||Number(data.total)!==data.students.length)throw Error('전체 등록 학생 목록이 올바르게 반환되지 않았습니다.');
-  bulkStudents=data.students;bulkSnapshot=String(data.snapshot);bulkLoaded=true;bulkSelection.clear();renderBulkStudents();
+  bulkStudents=data.students;bulkSnapshot=String(data.snapshot);bulkLoaded=true;bulkSelection.clear();bulkPage=1;renderBulkStudents();
   status('bulkStatus','등록 학생 '+bulkStudents.length+'명의 목록을 불러왔습니다. 선택 후 초기화하거나 전체를 초기화할 수 있습니다.','success');
  }catch(e){bulkStudents=[];bulkSnapshot='';bulkLoaded=false;bulkSelection.clear();renderBulkStudents();status('bulkStatus','명단 조회 실패: '+errorMessage(e),'error');}
  finally{btn.disabled=false;}
@@ -463,11 +503,15 @@ async function executeBulkReset(){if(bulkDeleting||!bulkLoaded||!bulkTargets.len
  finally{bulkDeleting=false;el('bulkCancelBtn').disabled=false;el('bulkRefreshBtn').disabled=false;updateBulkDialogButton();renderBulkStudents();}
 }
 el('bulkRefreshBtn').addEventListener('click',loadRegisteredStudents);
-el('bulkFilter').addEventListener('input',renderBulkStudents);
+el('bulkFilter').addEventListener('input',()=>{bulkPage=1;renderBulkStudents();});
 el('bulkStudentTbody').addEventListener('change',event=>{const box=event.target.closest('.bulkStudentCheck');if(!box||!bulkLoaded)return;
  const code=String(box.dataset.code||'');if(box.checked)bulkSelection.add(code);else bulkSelection.delete(code);renderBulkStudents();});
 el('bulkCheckAll').addEventListener('change',event=>{if(!bulkLoaded)return;
- for(const s of filteredBulkStudents()){const code=String(s.student_code);if(event.target.checked)bulkSelection.add(code);else bulkSelection.delete(code);}renderBulkStudents();});
+ for(const s of visibleBulkStudentPage()){const code=String(s.student_code);if(event.target.checked)bulkSelection.add(code);else bulkSelection.delete(code);}renderBulkStudents();});
+el('boothPrevPage').addEventListener('click',()=>{boothPage--;renderBooths();});
+el('boothNextPage').addEventListener('click',()=>{boothPage++;renderBooths();});
+el('bulkPrevPage').addEventListener('click',()=>{bulkPage--;renderBulkStudents();});
+el('bulkNextPage').addEventListener('click',()=>{bulkPage++;renderBulkStudents();});
 el('bulkDeleteSelectedBtn').addEventListener('click',()=>openBulkDialog('selected'));
 el('bulkDeleteAllBtn').addEventListener('click',()=>openBulkDialog('all'));
 el('bulkConfirmInput').addEventListener('input',updateBulkDialogButton);
@@ -478,7 +522,7 @@ el('bulkResetDialog').addEventListener('click',e=>{if(e.target===el('bulkResetDi
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!bulkDeleting)closeBulkDialog();});
 
 function loadConfig(){el('url').value='https://aejzzakevyrlimryfapu.supabase.co';el('key').value='sb_publishable_zVRZsF7qKrBWK3CbJn6xvg_p4SlUOhv';}
-el('reloadStaffBtn').addEventListener('click',loadAdmins);el('reloadHistoryBtn').addEventListener('click',loadHistory);el('addStaffBtn').addEventListener('click',grantAdmin);el('connectionBtn').addEventListener('click',checkConnection);el('loginBtn').addEventListener('click',login);el('logoutBtn').addEventListener('click',logout);el('reloadBtn').addEventListener('click',loadBooths);el('search').addEventListener('input',renderBooths);el('addBtn').addEventListener('click',()=>openEdit(null));
+el('reloadStaffBtn').addEventListener('click',loadAdmins);el('reloadHistoryBtn').addEventListener('click',loadHistory);el('addStaffBtn').addEventListener('click',grantAdmin);el('connectionBtn').addEventListener('click',checkConnection);el('loginBtn').addEventListener('click',login);el('logoutBtn').addEventListener('click',logout);el('reloadBtn').addEventListener('click',loadBooths);el('search').addEventListener('input',()=>{boothPage=1;renderBooths();});el('addBtn').addEventListener('click',()=>openEdit(null));
 async function restoreTeacherAdminV10(){
  let saved=null;try{saved=JSON.parse(sessionStorage.getItem('gyeongmoe-teacher-session-v10')||'null')}catch{}
  if(!saved?.access_token||!saved?.refresh_token)return;
